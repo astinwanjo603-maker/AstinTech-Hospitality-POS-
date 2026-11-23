@@ -1,759 +1,290 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ONPRI POS · Powered by AstinTech</title>
-  <meta name="description" content="ONPRI POS, Powered by AstinTech — bilingual Kiswahili & English Point of Sale." />
-  <link rel="canonical" href="https://onpri.duckdns.org/" />
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --ok: #059669;
-      --warn: #d97706;
-      --danger: #dc2626;
-    }
-    html.dark {
-      --bg: #020617;
-      --surface: #0f172a;
-      --surface-2: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #1e293b;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-    .app-header {
-      position: sticky; top: 0; z-index: 30;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 20px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-mark {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: var(--accent); color: #fff;
-      display: grid; place-items: center; font-weight: 800; font-size: 16px;
-    }
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
-    .brand p { margin: 0; font-size: 11px; color: var(--muted); }
-    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 12px; font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { background: var(--surface-2); }
-    .btn-primary {
-      background: var(--accent); color: #fff; border-color: var(--accent);
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
-    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    .nav-tabs {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      padding: 12px 20px 0;
-      max-width: 1360px; margin: 0 auto;
-    }
-    .tab {
-      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .container { max-width: 1360px; margin: 0 auto; padding: 16px 20px 40px; }
-    .pos-grid { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
-    @media (max-width: 960px) { .pos-grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    input, select {
-      background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 9px;
-      padding: 8px 11px; font-size: 13px;
-    }
-    .products-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px;
-    }
-    .product-card {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: left;
-      cursor: pointer;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
-    }
-    .product-card:hover { border-color: var(--accent); }
-    .product-name { font-weight: 700; font-size: 13px; color: var(--text); }
-    .product-meta { font-size: 11px; color: var(--muted); }
-    .product-price { font-weight: 800; font-size: 14px; color: var(--accent); }
-    .cart-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; margin: 10px 0; }
-    .cart-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2);
-    }
-    .qty-controls { display: flex; align-items: center; gap: 6px; }
-    .qty-btn {
-      width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer;
-    }
-    .summary-row { display: flex; justify-content: space-between; font-size: 13px; margin: 5px 0; }
-    .summary-total { font-size: 17px; font-weight: 800; border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 8px; }
-    .banner {
-      padding: 10px 14px; border-radius: 10px; font-size: 12px; margin-bottom: 12px;
-      border: 1px solid var(--border); background: var(--surface);
-    }
-    .banner.ok { border-color: #10b981; color: #047857; background: #ecfdf5; }
-    .banner.err { border-color: #ef4444; color: #b91c1c; background: #fef2f2; }
-    html.dark .banner.ok { background: #064e3b; color: #a7f3d0; }
-    html.dark .banner.err { background: #7f1d1d; color: #fecaca; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-value { font-size: 22px; font-weight: 800; margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 440px;
-      background: var(--surface); color: var(--text);
-      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
-    }
-    .receipt-paper {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      background: #fff; color: #111; padding: 16px; border-radius: 8px; border: 1px solid #cbd5e1;
-    }
-    .hidden { display: none !important; }
-    @media print {
-      body * { visibility: hidden; }
-      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
-      #receiptPrintArea { position: fixed; left: 0; top: 0; width: 80mm; border: none; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ONPRI POS SYSTEM — Complete Multi-Business POS</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --sidebar: #0b1324;
+    --sidebar-hover: #172542;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+  .app-shell { display: flex; height: 100vh; width: 100vw; }
+
+  /* Sidebar */
+  .sidebar { width: 256px; background: var(--sidebar); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+  .brand { padding: 16px; border-bottom: 1px solid #1e293b; }
+  .brand h1 { font-size: 16px; font-weight: 900; letter-spacing: .5px; display: flex; align-items: center; justify-content: space-between; }
+  .brand small { display: block; font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+  .brand span.badge { font-size: 9.5px; background: var(--primary); padding: 2px 7px; border-radius: 99px; font-weight: 700; }
+  .biz-switcher { padding: 12px 16px; border-bottom: 1px solid #1e293b; }
+  .biz-switcher label { display: block; font-size: 10px; text-transform: uppercase; color: #94a3b8; margin-bottom: 4px; letter-spacing: .5px; }
+  .biz-switcher select { width: 100%; background: #172542; color: #fff; border: 1px solid #334155; padding: 8px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .nav { flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+  .nav-btn { width: 100%; text-align: left; background: transparent; border: none; color: #cbd5e1; padding: 9.5px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; transition: .15s; }
+  .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+  .nav-btn.active { background: var(--primary); color: #fff; font-weight: 700; }
+  .nav-btn.locked { opacity: .45; }
+  .user-box { padding: 12px 16px; border-top: 1px solid #1e293b; background: #070d19; }
+  .user-box small { display: block; color: #94a3b8; font-size: 10.5px; margin-bottom: 4px; }
+  .user-box select { width: 100%; background: #172542; color: #fff; border: 1px solid #334155; padding: 6px 8px; border-radius: 6px; font-size: 12px; }
+
+  /* Main Area */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 11px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .topbar-title h2 { font-size: 16.5px; font-weight: 800; }
+  .topbar-title p { font-size: 12px; color: var(--muted); }
+  .topbar-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .pill { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #e2e8f0; color: #334155; }
+  .pill.green { background: #dcfce7; color: #166534; }
+  .pill.amber { background: #fef3c7; color: #92400e; }
+  .pill.red { background: #fee2e2; color: #991b1b; }
+  .pill.blue { background: #dbeafe; color: #1e40af; }
+  .content { flex: 1; overflow-y: auto; padding: 16px 20px; }
+
+  /* Buttons & Inputs */
+  .btn { border: none; padding: 8px 13px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: .12s; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+  input, select, textarea { border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-size: 13px; outline: none; background: #fff; color: var(--text); }
+  input:focus, select:focus { border-color: var(--primary); }
+
+  /* POS Layout */
+  .pos-layout { display: grid; grid-template-columns: 1fr 390px; gap: 16px; height: calc(100vh - 94px); }
+  .pos-left { display: flex; flex-direction: column; overflow: hidden; }
+  .pos-search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .pos-search-row input { flex: 1; padding: 10px 12px; font-size: 14px; }
+  .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; flex-shrink: 0; }
+  .cat-tab { padding: 6px 12px; background: #fff; border: 1px solid var(--border); border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .cat-tab.active { background: var(--sidebar); color: #fff; border-color: var(--sidebar); }
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; overflow-y: auto; padding-right: 4px; align-content: start; }
+  .prod-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 11px; cursor: pointer; transition: .12s; display: flex; flex-direction: column; justify-content: space-between; min-height: 112px; }
+  .prod-card:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.05); }
+  .prod-card.oos { opacity: .5; cursor: not-allowed; }
+  .prod-name { font-weight: 700; font-size: 13px; margin-bottom: 3px; line-height: 1.25; }
+  .prod-meta { font-size: 11px; color: var(--muted); }
+  .prod-price { font-weight: 800; color: var(--primary); font-size: 14px; margin-top: 8px; }
+
+  /* Cart */
+  .pos-cart { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden; }
+  .cart-head { padding: 11px 14px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; background: #f8fafc; }
+  .cart-head-row { display: flex; gap: 6px; align-items: center; }
+  .cart-head-row select, .cart-head-row input { flex: 1; padding: 6px 8px; font-size: 12px; }
+  .cart-items { flex: 1; overflow-y: auto; padding: 8px 14px; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border); gap: 8px; }
+  .cart-item-info { flex: 1; }
+  .cart-item-info strong { display: block; font-size: 13px; }
+  .cart-item-info small { color: var(--muted); font-size: 11.5px; }
+  .qty-ctrl { display: flex; align-items: center; gap: 4px; }
+  .qty-ctrl button { width: 24px; height: 24px; border: 1px solid var(--border); background: #f8fafc; border-radius: 5px; cursor: pointer; font-weight: 700; }
+  .qty-ctrl span { min-width: 20px; text-align: center; font-size: 13px; font-weight: 700; }
+  .cart-foot { padding: 11px 14px; border-top: 1px solid var(--border); background: #f8fafc; }
+  .sum-row { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; color: var(--muted); }
+  .sum-row.total { font-size: 17px; font-weight: 800; color: var(--text); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+  .cart-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 9px; }
+
+  /* Cards & Tables */
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+  .kpi-val { font-size: 21px; font-weight: 800; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+  th, td { padding: 9.5px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  th { background: #f8fafc; font-weight: 700; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  tr:hover td { background: #f8fafc; }
+
+  /* Modals */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 510px; max-height: 92vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,.22); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .modal-header h3 { font-size: 16px; font-weight: 800; }
+  .form-group { margin-bottom: 11px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  .form-group input, .form-group select { width: 100%; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Thermal Receipt (80mm) */
+  .receipt-box { width: 300px; margin: 0 auto; font-family: 'Courier New', monospace; font-size: 12px; color: #000; background: #fff; padding: 10px; border: 1px dashed #cbd5e1; }
+  .receipt-box .center { text-align: center; }
+  .receipt-box hr { border: none; border-top: 1px dashed #000; margin: 7px 0; }
+  .receipt-row { display: flex; justify-content: space-between; margin: 2px 0; }
+  .qr-grid { display: grid; grid-template-columns: repeat(9, 6px); gap: 1px; width: 62px; margin: 8px auto; padding: 4px; border: 1px solid #000; }
+  .qr-cell { width: 6px; height: 6px; }
+
+  @media (max-width: 900px) {
+    .app-shell { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; }
+    .nav { flex-direction: row; overflow-x: auto; }
+    .pos-layout { grid-template-columns: 1fr; height: auto; }
+  }
+
+  #print-area { display: none; }
+  @media print {
+    body { background: #fff; height: auto; overflow: visible; }
+    .app-shell, .modal-backdrop { display: none !important; }
+    #print-area { display: block !important; width: 80mm; margin: 0; padding: 2mm; }
+    .receipt-box { border: none; width: 100%; padding: 0; }
+  }
+</style>
 </head>
 <body>
-  <header class="app-header">
+
+<div class="app-shell">
+  <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark">OP</div>
-      <div>
-        <h1>ONPRI POS</h1>
-        <p id="subtitleText">Powered by AstinTech · onpri.duckdns.org · Helpline: +254707857245</p>
-      </div>
+      <h1>ONPRI POS SYSTEM <span class="badge">PRO</span></h1>
+      <small>All-In-One Multi-Business Suite</small>
     </div>
-    <div class="toolbar">
-      <button class="btn" id="btnCloudAuth">Connect Cloud DB</button>
-      <button class="btn" id="btnSyncCloud" disabled>Sync to Firestore</button>
-      <button class="btn" id="btnBeepToggle">Sound: ON</button>
-      <button class="btn" id="btnLangToggle">SW / EN</button>
-      <button class="btn" id="btnThemeToggle">Dark</button>
+    <div class="biz-switcher">
+      <label>Active Business / Branch</label>
+      <select id="bizSelect" onchange="switchBusiness(this.value)"></select>
     </div>
-  </header>
+    <nav class="nav" id="navMenu"></nav>
+    <div class="user-box">
+      <small>Active Staff (PIN Protected Roles)</small>
+      <select id="userSelect" onchange="switchUser(this.value)"></select>
+    </div>
+  </aside>
 
-  <nav class="nav-tabs">
-    <button class="tab active" data-tab="pos" id="tabPos">POS Counter</button>
-    <button class="tab" data-tab="inventory" id="tabInv">Inventory</button>
-    <button class="tab" data-tab="sales" id="tabSales">Sales &amp; Reports</button>
-    <button class="tab" data-tab="about" id="tabAbout">About POS</button>
-  </nav>
-
-  <main class="container">
-    <div id="statusBanner" class="banner hidden"></div>
-
-    <!-- POS COUNTER -->
-    <section id="view-pos" class="pos-grid">
-      <div class="card">
-        <div class="controls-row">
-          <input type="text" id="searchInput" placeholder="Search item name or SKU..." style="flex:1; min-width: 180px;" />
-          <select id="categoryFilter">
-            <option value="all">All Categories</option>
-            <option value="beverages">Beverages</option>
-            <option value="kitchen">Kitchen</option>
-            <option value="retail">Retail</option>
-            <option value="hospitality">Hospitality</option>
-          </select>
-          <button class="btn" id="btnOpenCamera">Scan Barcode</button>
-        </div>
-        <div id="productsGrid" class="products-grid"></div>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="pageTitle">POS Till</h2>
+        <p id="pageSub"></p>
       </div>
-
-      <aside class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 style="margin:0; font-size:15px;" id="cartTitle">Current Order</h2>
-          <button class="btn" id="btnClearCart">Clear</button>
-        </div>
-        <div id="cartList" class="cart-list"></div>
-        <div class="controls-row" style="margin-top:8px;">
-          <select id="paymentMethod" style="flex:1;">
-            <option value="Cash">Cash</option>
-            <option value="M-Pesa">M-Pesa</option>
-            <option value="Card">Card</option>
-          </select>
-          <input type="number" id="discountInput" min="0" value="0" placeholder="Discount" style="width:110px;" />
-        </div>
-        <div class="summary-row"><span id="lblSubtotal">Subtotal</span><strong id="valSubtotal">KES 0.00</strong></div>
-        <div class="summary-row"><span id="lblVat">VAT (16% incl.)</span><strong id="valVat">KES 0.00</strong></div>
-        <div class="summary-row"><span id="lblDiscount">Discount</span><strong id="valDiscount">KES 0.00</strong></div>
-        <div class="summary-row summary-total"><span id="lblTotal">Total</span><strong id="valTotal">KES 0.00</strong></div>
-        <button class="btn btn-primary" id="btnCheckout" style="width:100%; margin-top:12px; padding:11px; font-size:14px;">
-          Complete Sale &amp; Print Receipt
-        </button>
-      </aside>
-    </section>
-
-    <!-- INVENTORY -->
-    <section id="view-inventory" class="hidden">
-      <div class="card" style="margin-bottom:14px;">
-        <h2 style="margin:0 0 10px; font-size:15px;">Add / Restock Product</h2>
-        <form id="addItemForm" class="controls-row" style="margin-bottom:0;">
-          <input id="newSku" placeholder="SKU (e.g. COF-01)" required style="width:130px;" />
-          <input id="newName" placeholder="Product name" required style="flex:1; min-width:170px;" />
-          <select id="newCategory">
-            <option value="beverages">Beverages</option>
-            <option value="kitchen">Kitchen</option>
-            <option value="retail">Retail</option>
-            <option value="hospitality">Hospitality</option>
-          </select>
-          <input id="newPrice" type="number" min="0" step="0.01" placeholder="Price (KES)" required style="width:120px;" />
-          <input id="newStock" type="number" min="0" placeholder="Qty" required style="width:90px;" />
-          <button type="submit" class="btn btn-primary">Save Item</button>
-        </form>
-      </div>
-      <div class="card" style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr><th>SKU</th><th>Item</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr>
-          </thead>
-          <tbody id="inventoryTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- SALES & REPORTS -->
-    <section id="view-sales" class="hidden">
-      <div class="stats-grid">
-        <div class="card"><div class="stat-label">Total Revenue</div><div class="stat-value" id="statRevenue">KES 0.00</div></div>
-        <div class="card"><div class="stat-label">Completed Sales</div><div class="stat-value" id="statOrders">0</div></div>
-        <div class="card"><div class="stat-label">Inventory SKUs</div><div class="stat-value" id="statSkus">0</div></div>
-        <div class="card"><div class="stat-label">Low Stock Alerts (&le; 5)</div><div class="stat-value" id="statLowStock">0</div></div>
-      </div>
-      <div class="card" style="overflow-x:auto;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h2 style="margin:0; font-size:15px;">Recent Receipts</h2>
-          <button class="btn" id="btnExportCsv">Export CSV</button>
-        </div>
-        <table>
-          <thead>
-            <tr><th>Receipt #</th><th>Time</th><th>Items</th><th>Method</th><th>Total</th><th>Receipt</th></tr>
-          </thead>
-          <tbody id="salesTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ABOUT POS -->
-    <section id="view-about" class="hidden">
-      <div class="card">
-        <h2 style="margin-top:0;">About ONPRI POS</h2>
-        <p style="font-size:13px; color:var(--muted);">
-          ONPRI POS, Powered by AstinTech — Bilingual English &amp; Kiswahili retail &amp; hospitality POS.
-        </p>
-        <p style="font-size:13px;"><strong>Domain:</strong> <a href="https://onpri.duckdns.org" target="_blank" rel="noreferrer">https://onpri.duckdns.org</a></p>
-        <p style="font-size:13px;"><strong>Support Helpline:</strong> <a href="tel:+254707857245">+254707857245</a></p>
-        <p style="font-size:13px;"><strong>Cloud Database:</strong> <code>valued-expanse-90z9n / ai-studio-onpripos-efed4a61-762a-4540-9c2e-8942d5520315</code></p>
-      </div>
-    </section>
+      <div class="topbar-actions" id="topbarStatus"></div>
+    </header>
+    <section class="content" id="mainContent"></section>
   </main>
+</div>
 
-  <!-- RECEIPT MODAL -->
-  <div class="modal-backdrop" id="receiptModal">
-    <div class="modal">
-      <div id="receiptPrintArea" class="receipt-paper"></div>
-      <div style="display:flex; gap:8px; margin-top:12px; justify-content:flex-end;">
-        <button class="btn" id="btnCloseReceipt">Close</button>
-        <button class="btn btn-primary" onclick="window.print()">Print</button>
-      </div>
-    </div>
-  </div>
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBody"></div>
+</div>
+<div id="print-area"></div>
 
-  <!-- CAMERA BARCODE MODAL -->
-  <div class="modal-backdrop" id="cameraModal">
-    <div class="modal">
-      <h3 style="margin-top:0; font-size:15px;">Camera SKU / Barcode Scanner</h3>
-      <video id="cameraVideo" autoplay playsinline style="width:100%; border-radius:10px; background:#000;"></video>
-      <p id="cameraStatus" style="font-size:12px; color:var(--muted); margin:8px 0;">Point camera at product barcode...</p>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button class="btn" id="btnCloseCamera">Close Camera</button>
-      </div>
-    </div>
-  </div>
+<script>
+const STORAGE_KEY = 'onpri_pos_system_v1';
 
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-    import { doc, getDoc, getDocFromServer, getFirestore, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+const uid = (p = 'id') => p + '_' + Math.random().toString(36).slice(2, 9);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr = () => new Date().toISOString().slice(0, 10);
 
-    const firebaseConfig = {
-      projectId: 'valued-expanse-90z9n',
-      appId: '1:775243164588:web:690996bc6a4329beb66809',
-      apiKey: 'AIzaSyA1IZ3AUsv26I9PYC2fsLTy1E7lKxLtYew',
-      authDomain: 'valued-expanse-90z9n.firebaseapp.com',
-      firestoreDatabaseId: 'ai-studio-onpripos-efed4a61-762a-4540-9c2e-8942d5520315',
-      storageBucket: 'valued-expanse-90z9n.firebasestorage.app',
-      messagingSenderId: '775243164588'
-    };
+function seedData() {
+  const b1 = 'biz_retail', b2 = 'biz_rest', b3 = 'biz_pharm';
+  return {
+    activeBusinessId: b1,
+    activeUserId: 'u_1',
+    businesses: [
+      { id: b1, name: 'Savannah Mart Supermarket', branch: 'Main Branch', type: 'retail', currency: 'KES', taxRate: 16, kraPin: 'P051234567A', mpesaType: 'Till', mpesaNumber: '554433', phone: '0712 345 678', address: 'Kenyatta Ave, Nairobi' },
+      { id: b2, name: 'Nyama & Grill Bistro', branch: 'Westlands', type: 'restaurant', currency: 'KES', taxRate: 16, kraPin: 'P059876543B', mpesaType: 'Paybill', mpesaNumber: '247247 (Acc: GRILL)', phone: '0722 998 877', address: 'Westlands, Nairobi' },
+      { id: b3, name: 'AfyaCare Pharmacy', branch: 'CBD Branch', type: 'pharmacy', currency: 'KES', taxRate: 0, kraPin: 'P051122334C', mpesaType: 'Till', mpesaNumber: '889900', phone: '0733 112 233', address: 'Moi Ave, Mombasa' }
+    ],
+    users: [
+      { id: 'u_1', businessId: b1, name: 'Mary (Owner)', role: 'Owner', pin: '1234' },
+      { id: 'u_2', businessId: b1, name: 'Brian (Manager)', role: 'Manager', pin: '1234' },
+      { id: 'u_3', businessId: b1, name: 'Faith (Cashier)', role: 'Cashier', pin: '' },
+      { id: 'u_4', businessId: b2, name: 'Chef Kamau (Owner)', role: 'Owner', pin: '1234' },
+      { id: 'u_5', businessId: b2, name: 'Grace (Cashier)', role: 'Cashier', pin: '' },
+      { id: 'u_6', businessId: b3, name: 'Dr. Amina (Owner)', role: 'Owner', pin: '1234' }
+    ],
+    products: [
+      { id: 'p_1', businessId: b1, name: 'Fresh Milk 500ml', sku: '1001', category: 'Dairy', costPrice: 52, sellPrice: 65, stock: 48, minStock: 10, expiryDate: '' },
+      { id: 'p_2', businessId: b1, name: 'White Bread 400g', sku: '1002', category: 'Bakery', costPrice: 50, sellPrice: 65, stock: 24, minStock: 8, expiryDate: '' },
+      { id: 'p_3', businessId: b1, name: 'Cooking Oil 1L', sku: '1003', category: 'Pantry', costPrice: 280, sellPrice: 340, stock: 18, minStock: 5, expiryDate: '' },
+      { id: 'p_4', businessId: b1, name: 'Sugar 2kg', sku: '1004', category: 'Pantry', costPrice: 260, sellPrice: 320, stock: 4, minStock: 6, expiryDate: '' },
+      { id: 'p_5', businessId: b1, name: 'Basmati Rice 2kg', sku: '1005', category: 'Grains', costPrice: 380, sellPrice: 460, stock: 20, minStock: 5, expiryDate: '' },
+      { id: 'p_6', businessId: b1, name: 'Soda 500ml', sku: '1006', category: 'Beverages', costPrice: 55, sellPrice: 80, stock: 60, minStock: 12, expiryDate: '' },
+      { id: 'p_7', businessId: b2, name: 'Nyama Choma (1kg)', sku: '2001', category: 'Grill', costPrice: 750, sellPrice: 1300, stock: 25, minStock: 5, expiryDate: '' },
+      { id: 'p_8', businessId: b2, name: 'Grilled Tilapia & Ugali', sku: '2002', category: 'Mains', costPrice: 450, sellPrice: 950, stock: 18, minStock: 4, expiryDate: '' },
+      { id: 'p_9', businessId: b2, name: 'Tusker Lager 500ml', sku: '2003', category: 'Bar', costPrice: 210, sellPrice: 350, stock: 72, minStock: 15, expiryDate: '' },
+      { id: 'p_10', businessId: b2, name: 'Fresh Passion Juice', sku: '2004', category: 'Drinks', costPrice: 90, sellPrice: 250, stock: 30, minStock: 5, expiryDate: '' },
+      { id: 'p_11', businessId: b3, name: 'Paracetamol 500mg Box', sku: '3001', category: 'Pain Relief', costPrice: 80, sellPrice: 150, stock: 40, minStock: 10, expiryDate: '2027-08-15' },
+      { id: 'p_12', businessId: b3, name: 'Amoxicillin 500mg Caps', sku: '3002', category: 'Antibiotics', costPrice: 220, sellPrice: 400, stock: 15, minStock: 5, expiryDate: '2026-12-10' },
+      { id: 'p_13', businessId: b3, name: 'Cough Syrup 100ml', sku: '3003', category: 'Cold & Flu', costPrice: 180, sellPrice: 320, stock: 9, minStock: 5, expiryDate: '2027-04-01' },
+      { id: 'p_14', businessId: b3, name: 'Digital Thermometer', sku: '3004', category: 'Devices', costPrice: 450, sellPrice: 850, stock: 12, minStock: 3, expiryDate: '' }
+    ],
+    customers: [
+      { id: 'c_1', businessId: b1, name: 'Jane Wanjiku', phone: '0711223344', points: 45, debt: 0 },
+      { id: 'c_2', businessId: b1, name: 'Peter Otieno (Credit)', phone: '0722334455', points: 120, debt: 640 },
+      { id: 'c_3', businessId: b2, name: 'Corporate Table - TechHub', phone: '0733445566', points: 210, debt: 0 }
+    ],
+    suppliers: [
+      { id: 's_1', businessId: b1, name: 'Nairobi Wholesale Distributors', phone: '0700111222', email: 'orders@nwd.co.ke' },
+      { id: 's_2', businessId: b2, name: 'KMC Meat Suppliers', phone: '0700333444', email: 'sales@kmc.co.ke' },
+      { id: 's_3', businessId: b3, name: 'MedLink Pharma Kenya', phone: '0700555666', email: 'supply@medlink.co.ke' }
+    ],
+    sales: [],
+    heldCarts: [],
+    expenses: [
+      { id: 'e_1', businessId: b1, date: todayStr(), category: 'Electricity / KPLC', note: 'Prepaid tokens', amount: 1500 }
+    ],
+    shifts: [],
+    purchases: [],
+    carts: {}
+  };
+}
 
-    const fbApp = initializeApp(firebaseConfig);
-    const db = getFirestore(fbApp, firebaseConfig.firestoreDatabaseId);
-    const auth = getAuth(fbApp);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
+let state = loadState();
+let currentTab = 'pos';
+let posSearch = '';
+let posCategory = 'All';
+let discountValue = 0;
+let lowStockOnly = false;
 
-    function handleFirestoreError(error, operationType, path) {
-      const info = {
-        error: error instanceof Error ? error.message : String(error),
-        operationType,
-        path,
-        authInfo: {
-          userId: auth.currentUser?.uid || null,
-          email: auth.currentUser?.email || null,
-          emailVerified: auth.currentUser?.emailVerified || null
-        }
-      };
-      console.error('Firestore Error:', JSON.stringify(info));
-      throw new Error(JSON.stringify(info));
-    }
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  const init = seedData();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+  return init;
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
 
-    (async function testConnection() {
-      try {
-        await getDocFromServer(doc(db, 'test', 'connection'));
-      } catch (err) {
-        if (err instanceof Error && err.message.includes('the client is offline')) {
-          console.error('Please check your Firebase configuration.');
-        }
-      }
-    })();
+const biz = () => state.businesses.find(b => b.id === state.activeBusinessId) || state.businesses[0];
+const user = () => state.users.find(u => u.id === state.activeUserId && u.businessId === biz().id)
+  || state.users.find(u => u.businessId === biz().id)
+  || { id: 'u_def', name: 'Admin', role: 'Owner', pin: '1234' };
+const isManagerOrOwner = () => ['Owner', 'Manager'].includes(user().role);
+const fmt = (n) => `${biz().currency} ${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
-    const STORAGE_INV = 'onpri_html_inventory_v1';
-    const STORAGE_SALES = 'onpri_html_sales_v1';
+function getCart() {
+  const bId = biz().id;
+  if (!state.carts[bId]) state.carts[bId] = { items: [], customerId: '', note: '' };
+  return state.carts[bId];
+}
 
-    const defaultInventory = [
-      { id: '1', sku: 'BEV-001', name: 'Kenyan AA Coffee', nameSw: 'Kahawa ya Kenya AA', category: 'beverages', price: 320, stock: 45 },
-      { id: '2', sku: 'KIT-002', name: 'Nyama Choma Platter', nameSw: 'Sahani ya Nyama Choma', category: 'kitchen', price: 1450, stock: 18 },
-      { id: '3', sku: 'KIT-003', name: 'Chapati & Beef Stew', nameSw: 'Chapati na Mchuzi wa Nyama', category: 'kitchen', price: 550, stock: 24 },
-      { id: '4', sku: 'BEV-004', name: 'Fresh Mango Juice', nameSw: 'Juisi ya Embe Halisi', category: 'beverages', price: 280, stock: 30 },
-      { id: '5', sku: 'RET-005', name: 'Bottled Water 500ml', nameSw: 'Maji ya Chupa 500ml', category: 'retail', price: 100, stock: 80 },
-      { id: '6', sku: 'HOS-006', name: 'Garden Day Pass', nameSw: 'Tiketi ya Bustani', category: 'hospitality', price: 500, stock: 50 }
-    ];
-
-    let inventory = JSON.parse(localStorage.getItem(STORAGE_INV) || 'null') || defaultInventory;
-    let sales = JSON.parse(localStorage.getItem(STORAGE_SALES) || '[]');
-    let cart = [];
-    let lang = 'en';
-    let beepOn = true;
-    let audioCtx = null;
-    let camStream = null;
-    let camTimer = null;
-    let cloudUser = null;
-
-    const I18N = {
-      en: {
-        pos: 'POS Counter', inv: 'Inventory', sales: 'Sales & Reports', about: 'About POS',
-        cart: 'Current Order', clear: 'Clear', checkout: 'Complete Sale & Print Receipt',
-        subtotal: 'Subtotal', vat: 'VAT (16% incl.)', discount: 'Discount', total: 'Total'
-      },
-      sw: {
-        pos: 'Kaunta ya Mauzo', inv: 'Bohari', sales: 'Mauzo na Ripoti', about: 'Kuhusu POS',
-        cart: 'Oda ya Sasa', clear: 'Futa', checkout: 'Kamilisha Mauzo & Chapa Risiti',
-        subtotal: 'Jumla Ndogo', vat: 'VAT (16% ndani)', discount: 'Punguzo', total: 'Jumla Kuu'
-      }
-    };
-
-    function money(n) { return 'KES ' + Number(n || 0).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-    function saveLocal() {
-      localStorage.setItem(STORAGE_INV, JSON.stringify(inventory));
-      localStorage.setItem(STORAGE_SALES, JSON.stringify(sales));
-    }
-
-    function beep(freq = 1200, dur = 0.07) {
-      if (!beepOn) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + dur);
-      } catch {}
-    }
-
-    function showBanner(msg, type = 'ok') {
-      const el = document.getElementById('statusBanner');
-      el.textContent = msg;
-      el.className = 'banner ' + type;
-      setTimeout(() => el.classList.add('hidden'), 4500);
-    }
-
-    function renderProducts() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const cat = document.getElementById('categoryFilter').value;
-      const grid = document.getElementById('productsGrid');
-      const list = inventory.filter(i =>
-        (cat === 'all' || i.category === cat) &&
-        (!q || i.name.toLowerCase().includes(q) || i.sku.toLowerCase().includes(q))
-      );
-      grid.innerHTML = list.map(item => `
-        <button class="product-card" data-id="${item.id}" ${item.stock <= 0 ? 'disabled style="opacity:.5"' : ''}>
-          <div>
-            <div class="product-name">${lang === 'sw' && item.nameSw ? item.nameSw : item.name}</div>
-            <div class="product-meta">${item.sku} · Stock: ${item.stock}</div>
-          </div>
-          <div class="product-price">${money(item.price)}</div>
-        </button>
-      `).join('');
-      grid.querySelectorAll('.product-card').forEach(btn => {
-        btn.addEventListener('click', () => addToCart(btn.dataset.id));
-      });
-    }
-
-    function addToCart(id) {
-      const item = inventory.find(i => i.id === id);
-      if (!item || item.stock <= 0) return;
-      const existing = cart.find(c => c.id === id);
-      if (existing) {
-        if (existing.qty >= item.stock) { beep(340, 0.12); return showBanner('Insufficient stock.', 'err'); }
-        existing.qty += 1;
-      } else {
-        cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
-      }
-      beep(1250, 0.06);
-      renderCart();
-    }
-
-    function renderCart() {
-      const list = document.getElementById('cartList');
-      if (!cart.length) {
-        list.innerHTML = `<p style="font-size:12px; color:var(--muted); margin:14px 0;">No items added yet.</p>`;
-      } else {
-        list.innerHTML = cart.map(c => `
-          <div class="cart-item">
-            <div style="min-width:0;">
-              <div style="font-size:13px; font-weight:700;">${c.name}</div>
-              <div style="font-size:11px; color:var(--muted);">${money(c.price)} x ${c.qty}</div>
-            </div>
-            <div class="qty-controls">
-              <button class="qty-btn" data-act="dec" data-id="${c.id}">-</button>
-              <strong style="font-size:13px;">${c.qty}</strong>
-              <button class="qty-btn" data-act="inc" data-id="${c.id}">+</button>
-            </div>
-          </div>
-        `).join('');
-        list.querySelectorAll('.qty-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const idx = cart.findIndex(x => x.id === btn.dataset.id);
-            if (idx < 0) return;
-            if (btn.dataset.act === 'inc') {
-              const stockItem = inventory.find(i => i.id === btn.dataset.id);
-              if (stockItem && cart[idx].qty < stockItem.stock) cart[idx].qty += 1;
-            } else {
-              cart[idx].qty -= 1;
-              if (cart[idx].qty <= 0) cart.splice(idx, 1);
-            }
-            beep(980, 0.04);
-            renderCart();
-          });
-        });
-      }
-      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-      const discount = Math.min(subtotal, Math.max(0, Number(document.getElementById('discountInput').value || 0)));
-      const total = Math.max(0, subtotal - discount);
-      const vat = total - total / 1.16;
-      document.getElementById('valSubtotal').textContent = money(subtotal);
-      document.getElementById('valDiscount').textContent = money(discount);
-      document.getElementById('valVat').textContent = money(vat);
-      document.getElementById('valTotal').textContent = money(total);
-    }
-
-    function openReceipt(sale) {
-      const area = document.getElementById('receiptPrintArea');
-      area.innerHTML = `
-        <div style="text-align:center; border-bottom:1px dashed #94a3b8; padding-bottom:8px; margin-bottom:8px;">
-          <strong style="font-size:15px;">ONPRI POS</strong><br/>
-          <span>Powered by AstinTech</span><br/>
-          <span>onpri.duckdns.org · +254707857245</span><br/>
-          <span>Receipt: ${sale.receiptNo}</span><br/>
-          <span>${new Date(sale.createdAt).toLocaleString()}</span>
-        </div>
-        ${sale.items.map(i => `<div style="display:flex; justify-content:space-between;"><span>${i.qty}x ${i.name}</span><span>${money(i.price * i.qty)}</span></div>`).join('')}
-        <div style="border-top:1px dashed #94a3b8; margin-top:8px; padding-top:8px;">
-          <div style="display:flex; justify-content:space-between;"><span>Payment</span><strong>${sale.method}</strong></div>
-          <div style="display:flex; justify-content:space-between;"><span>VAT (16%)</span><span>${money(sale.vat)}</span></div>
-          <div style="display:flex; justify-content:space-between; font-size:14px;"><strong>TOTAL</strong><strong>${money(sale.total)}</strong></div>
-        </div>
-        <div style="text-align:center; margin-top:10px;">Asante! Thank you for choosing ONPRI POS.</div>
-      `;
-      document.getElementById('receiptModal').classList.add('open');
-    }
-
-    function renderInventoryAndSales() {
-      document.getElementById('inventoryTableBody').innerHTML = inventory.map(i => `
-        <tr>
-          <td><code>${i.sku}</code></td>
-          <td><strong>${i.name}</strong></td>
-          <td>${i.category}</td>
-          <td>${money(i.price)}</td>
-          <td>${i.stock}</td>
-          <td><button class="btn" data-restock="${i.id}">+5 Stock</button></td>
-        </tr>
-      `).join('');
-      document.querySelectorAll('[data-restock]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = inventory.find(x => x.id === btn.dataset.restock);
-          if (item) { item.stock += 5; saveLocal(); renderProducts(); renderInventoryAndSales(); beep(1100, 0.05); }
-        });
-      });
-
-      const rev = sales.reduce((s, r) => s + r.total, 0);
-      document.getElementById('statRevenue').textContent = money(rev);
-      document.getElementById('statOrders').textContent = String(sales.length);
-      document.getElementById('statSkus').textContent = String(inventory.length);
-      document.getElementById('statLowStock').textContent = String(inventory.filter(i => i.stock <= 5).length);
-
-      document.getElementById('salesTableBody').innerHTML = sales.map(s => `
-        <tr>
-          <td><strong>${s.receiptNo}</strong></td>
-          <td>${new Date(s.createdAt).toLocaleString()}</td>
-          <td>${s.items.reduce((a, b) => a + b.qty, 0)}</td>
-          <td>${s.method}</td>
-          <td><strong>${money(s.total)}</strong></td>
-          <td><button class="btn" data-view-receipt="${s.id}">View</button></td>
-        </tr>
-      `).join('');
-      document.querySelectorAll('[data-view-receipt]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const found = sales.find(x => x.id === btn.dataset.viewReceipt);
-          if (found) openReceipt(found);
-        });
-      });
-    }
-
-    // Events
-    document.querySelectorAll('.tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        ['pos', 'inventory', 'sales', 'about'].forEach(v => {
-          document.getElementById('view-' + v).classList.toggle('hidden', v !== tab.dataset.tab);
-        });
-      });
-    });
-
-    document.getElementById('searchInput').addEventListener('input', renderProducts);
-    document.getElementById('categoryFilter').addEventListener('change', renderProducts);
-    document.getElementById('discountInput').addEventListener('input', renderCart);
-    document.getElementById('btnClearCart').addEventListener('click', () => { cart = []; renderCart(); });
-    document.getElementById('btnCloseReceipt').addEventListener('click', () => document.getElementById('receiptModal').classList.remove('open'));
-
-    document.getElementById('btnCheckout').addEventListener('click', () => {
-      if (!cart.length) { beep(340, 0.1); return showBanner('Add at least one item before checkout.', 'err'); }
-      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-      const discount = Math.min(subtotal, Math.max(0, Number(document.getElementById('discountInput').value || 0)));
-      const total = Math.max(0, subtotal - discount);
-      const sale = {
-        id: 'sale_' + Date.now(),
-        receiptNo: 'ONP-' + String(sales.length + 1001),
-        items: cart.map(c => ({ ...c })),
-        method: document.getElementById('paymentMethod').value,
-        discount,
-        vat: total - total / 1.16,
-        total,
-        createdAt: new Date().toISOString()
-      };
-      cart.forEach(c => {
-        const inv = inventory.find(i => i.id === c.id);
-        if (inv) inv.stock = Math.max(0, inv.stock - c.qty);
-      });
-      sales.unshift(sale);
-      cart = [];
-      document.getElementById('discountInput').value = '0';
-      saveLocal();
-      renderProducts(); renderCart(); renderInventoryAndSales();
-      beep(1560, 0.12);
-      openReceipt(sale);
-    });
-
-    document.getElementById('addItemForm').addEventListener('submit', e => {
-      e.preventDefault();
-      inventory.unshift({
-        id: 'sku_' + Date.now(),
-        sku: document.getElementById('newSku').value.trim().toUpperCase(),
-        name: document.getElementById('newName').value.trim(),
-        nameSw: '',
-        category: document.getElementById('newCategory').value,
-        price: Number(document.getElementById('newPrice').value || 0),
-        stock: Math.max(0, Math.floor(Number(document.getElementById('newStock').value || 0)))
-      });
-      e.target.reset();
-      saveLocal();
-      renderProducts(); renderInventoryAndSales();
-      beep(1320, 0.08);
-      showBanner('Product saved to inventory.');
-    });
-
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
-      const rows = [['Receipt', 'Date', 'Payment', 'Total'], ...sales.map(s => [s.receiptNo, s.createdAt, s.method, s.total])];
-      const csv = rows.map(r => r.join(',')).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = 'onpri-sales.csv';
-      a.click();
-    });
-
-    document.getElementById('btnBeepToggle').addEventListener('click', e => {
-      beepOn = !beepOn;
-      e.target.textContent = beepOn ? 'Sound: ON' : 'Sound: OFF';
-    });
-
-    document.getElementById('btnThemeToggle').addEventListener('click', e => {
-      const dark = document.documentElement.classList.toggle('dark');
-      e.target.textContent = dark ? 'Light' : 'Dark';
-    });
-
-    document.getElementById('btnLangToggle').addEventListener('click', () => {
-      lang = lang === 'en' ? 'sw' : 'en';
-      const t = I18N[lang];
-      document.getElementById('tabPos').textContent = t.pos;
-      document.getElementById('tabInv').textContent = t.inv;
-      document.getElementById('tabSales').textContent = t.sales;
-      document.getElementById('tabAbout').textContent = t.about;
-      document.getElementById('cartTitle').textContent = t.cart;
-      document.getElementById('btnClearCart').textContent = t.clear;
-      document.getElementById('btnCheckout').textContent = t.checkout;
-      document.getElementById('lblSubtotal').textContent = t.subtotal;
-      document.getElementById('lblVat').textContent = t.vat;
-      document.getElementById('lblDiscount').textContent = t.discount;
-      document.getElementById('lblTotal').textContent = t.total;
-      renderProducts();
-    });
-
-    // Camera SKU Scanner
-    async function stopCamera() {
-      if (camTimer) clearInterval(camTimer);
-      if (camStream) camStream.getTracks().forEach(t => t.stop());
-      camStream = null;
-      document.getElementById('cameraModal').classList.remove('open');
-    }
-    document.getElementById('btnCloseCamera').addEventListener('click', stopCamera);
-    document.getElementById('btnOpenCamera').addEventListener('click', async () => {
-      document.getElementById('cameraModal').classList.add('open');
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        const video = document.getElementById('cameraVideo');
-        video.srcObject = camStream;
-        if ('BarcodeDetector' in window) {
-          const detector = new window.BarcodeDetector();
-          camTimer = setInterval(async () => {
-            try {
-              const codes = await detector.detect(video);
-              if (codes.length) {
-                const raw = (codes[0].rawValue || '').trim().toLowerCase();
-                const match = inventory.find(i => i.sku.toLowerCase() === raw);
-                if (match) { addToCart(match.id); stopCamera(); showBanner('Scanned: ' + match.name); }
-              }
-            } catch {}
-          }, 500);
-        } else {
-          document.getElementById('cameraStatus').textContent = 'Camera active. BarcodeDetector not supported in this browser; search SKU manually.';
-        }
-      } catch {
-        document.getElementById('cameraStatus').textContent = 'Camera access denied or unavailable.';
-      }
-    });
-
-    // Firebase Cloud Auth & Firestore Sync
-    onAuthStateChanged(auth, user => {
-      cloudUser = user;
-      document.getElementById('btnCloudAuth').textContent = user ? 'Disconnect (' + (user.email || 'Cloud') + ')' : 'Connect Cloud DB';
-      document.getElementById('btnSyncCloud').disabled = !user;
-    });
-
-    document.getElementById('btnCloudAuth').addEventListener('click', async () => {
-      try {
-        if (cloudUser) { await signOut(auth); showBanner('Disconnected from Cloud Firestore.'); }
-        else { await signInWithPopup(auth, provider); beep(1350, 0.08); showBanner('Connected to Cloud Firestore.'); }
-      } catch (err) {
-        showBanner(err instanceof Error ? err.message : 'Google Sign-In failed.', 'err');
-      }
-    });
-
-    document.getElementById('btnSyncCloud').addEventListener('click', async () => {
-      if (!cloudUser) return;
-      const uid = cloudUser.uid.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
-      const wsId = ('ws_html_' + uid.slice(0, 16)).replace(/[^a-zA-Z0-9_-]/g, '_');
-      const wsPath = `workspaces/${wsId}`;
-      try {
-        const wsRef = doc(db, 'workspaces', wsId);
-        const wsSnap = await getDoc(wsRef);
-        if (wsSnap.exists()) {
-          await updateDoc(wsRef, { name: 'ONPRI POS Web', currency: 'KES', domain: 'onpri.duckdns.org', updatedAt: serverTimestamp() });
-        } else {
-          await setDoc(wsRef, {
-            id: wsId, ownerId: uid, tenantId: 'onpri_web',
-            name: 'ONPRI POS Web', currency: 'KES', domain: 'onpri.duckdns.org',
-            createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-          });
-        }
-        const snapId = 'snap_' + Date.now();
-        await setDoc(doc(db, 'workspaces', wsId, 'snapshots', snapId), {
-          workspaceId: wsId, ownerId: uid, summaryLabel: 'ONPRI HTML POS Sync',
-          totalSalesCount: sales.length,
-          totalRevenue: Math.round(sales.reduce((s, r) => s + r.total, 0) * 100) / 100,
-          inventoryCount: inventory.length,
-          expensesCount: 0,
-          gateLogsCount: 0,
-          createdAt: serverTimestamp()
-        });
-        beep(1560, 0.1);
-        showBanner('Synced snapshot to Cloud Firestore!');
-      } catch (err) {
-        handleFirestoreError(err, 'write', wsPath);
-      }
-    });
-
-    renderProducts();
-    renderCart();
-    renderInventoryAndSales();
-  </script>
-</body>
-</html>
+function switchBusiness(id) {
+  state.activeBusinessId = id;
+  const firstUser = state.users.find(u => u.businessId === id);
+  if (firstUser) state.activeUserId = firstUser.id;
+  posCategory = 'All';
+  posSearch = '';
+  disco
