@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ONPRI POS System | Powered by Astintech</title>
+<title>ONPRI POS System</title>
 <style>
 *{box-sizing:border-box;margin:0;font-family:Arial,sans-serif}
 body{background:#000;color:#fff}
 button{cursor:pointer}
-input,select{width:100%;padding:11px;margin:5px 0;background:#111;color:#fff;border:1px solid #8a6d1d;border-radius:8px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;background:#111;color:#fff;border:1px solid #8a6d1d;border-radius:8px}
 .layout{display:flex;min-height:100vh}
 .sidebar{width:240px;padding:20px;border-right:1px solid #8a6d1d}
 .logo{color:#f5c518;font-size:26px;font-weight:900}
@@ -17,9 +17,10 @@ input,select{width:100%;padding:11px;margin:5px 0;background:#111;color:#fff;bor
 .nav.active{background:#f5c518;color:#000;font-weight:bold}
 .main{flex:1;padding:24px;overflow-x:hidden}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
-.card{background:#0a0a0a;border:1px solid #8a6d1d;border-radius:12px;padding:16px;color:#fff;text-align:left}
+.card{background:#0a0a0a;border:1px solid #8a6d1d;border-radius:12px;padding:16px;color:#fff;text-align:left;margin-bottom:12px}
 .gold{color:#f5c518;font-weight:900}
-.btn{background:#f5c518;color:#000;font-weight:bold;border:0;padding:12px 18px;border-radius:8px;margin-top:10px}
+.btn{background:#f5c518;color:#000;font-weight:bold;border:0;padding:12px 18px;border-radius:8px;margin:8px 6px 8px 0}
+.btn2{background:#222;color:#fff}
 .row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #222}
 .pos{display:grid;grid-template-columns:2fr 1fr;gap:20px}
 h2{margin-bottom:18px;text-transform:capitalize}
@@ -30,7 +31,7 @@ h2{margin-bottom:18px;text-transform:capitalize}
 <div class="layout">
   <aside class="sidebar">
     <div class="logo">ONPRI POS</div>
-    <p class="small">Powered by Astintech<br>onpritech@gmail.com<br>+254 707 857 245</p>
+    <p class="small">Powered by Astintech<br>Migration by Pyrotech<br>+254 707 857 245</p>
     <select id="businessSelect" onchange="changeBusiness(this.value)"></select>
     <div id="nav"></div>
   </aside>
@@ -38,174 +39,240 @@ h2{margin-bottom:18px;text-transform:capitalize}
 </div>
 
 <script>
-const uid = () => Math.random().toString(36).slice(2,9);
-const money = n => "KES " + Number(n||0).toLocaleString();
-const MODULES = {
-  customers:["name","phone","balance","points"],
-  suppliers:["name","phone","balance"],
-  purchases:["supplier","product","qty","cost","status"],
-  expenses:["title","category","amount","method"],
-  employees:["name","phone","role","department","salary"],
-  rooms:["room","type","price","status","guest"],
-  tables:["table","waiter","order","amount","status"]
+const uid=()=>Math.random().toString(36).slice(2,9);
+const money=n=>"KES "+Number(n||0).toLocaleString();
+const MODULES={
+ customers:["name","phone","balance","points"],
+ suppliers:["name","phone","balance"],
+ purchases:["supplier","product","qty","cost","status"],
+ expenses:["title","category","amount","method"],
+ employees:["name","phone","role","department","salary"],
+ rooms:["room","type","price","status","guest"],
+ tables:["table","waiter","order","amount","status"]
 };
 let db;
-try { db = JSON.parse(localStorage.getItem("onpri_pos_html")); } catch(e) {}
-if (!db) db = {
-  businesses:[{id:"b1",name:"My Business",type:"Retail",branch:"Main"}],
-  products:[],sales:[],customers:[],suppliers:[],purchases:[],
-  expenses:[],employees:[],rooms:[],tables:[]
+try{db=JSON.parse(localStorage.getItem("onpri_pos_html"));}catch(e){}
+if(!db||!db.businesses)db={
+ businesses:[{id:"b1",name:"My Business",type:"Retail",branch:"Main"}],
+ products:[],sales:[],customers:[],suppliers:[],purchases:[],
+ expenses:[],employees:[],rooms:[],tables:[]
 };
-let businessId = db.businesses[0].id;
-let view = "dashboard";
-let cart = [];
+let businessId=db.businesses[0].id, view="dashboard", cart=[];
 
-function save(){ localStorage.setItem("onpri_pos_html", JSON.stringify(db)); }
-function mine(key){ return (db[key]||[]).filter(r=>!r.businessId||r.businessId===businessId); }
-function business(){ return db.businesses.find(b=>b.id===businessId)||db.businesses[0]; }
-function changeBusiness(id){ businessId=id; cart=[]; render(); }
-function setView(v){ view=v; render(); }
+function save(){localStorage.setItem("onpri_pos_html",JSON.stringify(db));}
+function mine(k){return (db[k]||[]).filter(r=>!r.businessId||r.businessId===businessId);}
+function business(){return db.businesses.find(b=>b.id===businessId)||db.businesses[0];}
+function changeBusiness(id){businessId=id;cart=[];render();}
+function setView(v){view=v;render();}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 function render(){
-  save();
-  document.getElementById("businessSelect").innerHTML =
-    db.businesses.map(b=>`<option value="${b.id}" ${b.id===businessId?"selected":""}>${b.name}</option>`).join("");
+ save();
+ document.getElementById("businessSelect").innerHTML=
+  db.businesses.map(b=>`<option value="${b.id}" ${b.id===businessId?"selected":""}>${esc(b.name)}</option>`).join("");
+ const nav=["dashboard","pos","inventory","sales",...Object.keys(MODULES),"reports","pyrotech migration","businesses"];
+ document.getElementById("nav").innerHTML=nav.map(n=>
+  `<button class="nav ${view===n?"active":""}" onclick="setView('${n}')">${n}</button>`).join("");
 
-  const nav = ["dashboard","pos","inventory","sales",...Object.keys(MODULES),"reports","businesses"];
-  document.getElementById("nav").innerHTML = nav.map(n=>
-    `<button class="nav ${view===n?"active":""}" onclick="setView('${n}')">${n}</button>`).join("");
+ const sales=mine("sales");
+ const revenue=sales.reduce((a,s)=>a+ +s.total,0);
+ const profit=sales.reduce((a,s)=>a+ +s.profit,0);
+ const expenses=mine("expenses").reduce((a,e)=>a+ +e.amount,0);
+ let html=`<h2>${esc(business().name)} - ${view}</h2>`;
 
-  const sales = mine("sales");
-  const revenue = sales.reduce((a,s)=>a+ +s.total,0);
-  const profit = sales.reduce((a,s)=>a+ +s.profit,0);
-  const expenses = mine("expenses").reduce((a,e)=>a+ +e.amount,0);
-  let html = `<h2>${business().name} - ${view}</h2>`;
+ if(view==="dashboard"){
+  const cards=[["Revenue",money(revenue)],["Profit",money(profit)],["Expenses",money(expenses)],
+   ["Net Profit",money(profit-expenses)],["Sales",sales.length],["Products",mine("products").length],
+   ["Customers",mine("customers").length],["Employees",mine("employees").length]];
+  html+=`<div class="grid">${cards.map(c=>`<div class="card"><p>${c[0]}</p><h3 class="gold">${c[1]}</h3></div>`).join("")}</div>`;
+ }
 
-  if(view==="dashboard"){
-    const cards=[["Revenue",money(revenue)],["Profit",money(profit)],["Expenses",money(expenses)],
-      ["Net Profit",money(profit-expenses)],["Sales",sales.length],["Products",mine("products").length],
-      ["Customers",mine("customers").length],["Employees",mine("employees").length]];
-    html += `<div class="grid">${cards.map(c=>`<div class="card"><p>${c[0]}</p><h3 class="gold">${c[1]}</h3></div>`).join("")}</div>`;
-  }
+ if(view==="pos"){
+  const subtotal=cart.reduce((a,c)=>a+ +c.product.price*c.qty,0);
+  const vat=Math.round(subtotal*0.16),total=subtotal+vat;
+  html+=`<div class="pos"><div>
+   <input placeholder="Search product..." oninput="renderProducts(this.value)">
+   <div class="grid" id="products"></div></div>
+   <div class="card"><h3 class="gold">CART</h3>
+   ${cart.map(c=>`<div class="row"><span>${esc(c.product.name)} x${c.qty}</span><b>${money(+c.product.price*c.qty)}</b></div>`).join("")}
+   <input id="customer" value="Walk-in Customer">
+   <select id="method"><option>M-Pesa</option><option>Cash</option><option>Card</option><option>Bank</option><option>Credit</option></select>
+   <div class="row"><span>VAT 16%</span><span>${money(vat)}</span></div>
+   <div class="row"><b>Total</b><b class="gold">${money(total)}</b></div>
+   <button class="btn" style="width:100%" onclick="checkout()">COMPLETE SALE</button>
+   <button class="btn btn2" style="width:100%" onclick="cart=[];render()">Clear Cart</button>
+   </div></div>`;
+  document.getElementById("app").innerHTML=html;renderProducts("");return;
+ }
 
-  if(view==="pos"){
-    const subtotal = cart.reduce((a,c)=>a+ +c.product.price*c.qty,0);
-    const vat = Math.round(subtotal*0.16), total = subtotal+vat;
-    html += `<div class="pos"><div>
-      <input id="search" placeholder="Search product..." oninput="renderProducts(this.value)">
-      <div class="grid" id="products"></div></div>
-      <div class="card"><h3 class="gold">CART</h3>
-      ${cart.map(c=>`<div class="row"><span>${c.product.name} x${c.qty}</span><b>${money(+c.product.price*c.qty)}</b></div>`).join("")}
-      <input id="customer" value="Walk-in Customer">
-      <select id="method"><option>M-Pesa</option><option>Cash</option><option>Card</option><option>Bank</option><option>Credit</option></select>
-      <div class="row"><span>VAT 16%</span><span>${money(vat)}</span></div>
-      <div class="row"><b>Total</b><b class="gold">${money(total)}</b></div>
-      <button class="btn" style="width:100%" onclick="checkout()">COMPLETE SALE</button>
-      <button class="btn" style="width:100%;background:#222;color:#fff" onclick="cart=[];render()">Clear Cart</button>
-      </div></div>`;
-    document.getElementById("app").innerHTML = html;
-    renderProducts("");
-    return;
-  }
+ if(view==="inventory"){
+  html+=["name","sku","category","price","cost","stock","expiry"].map(f=>`<input id="f_${f}" placeholder="${f}">`).join("");
+  html+=`<button class="btn" onclick="addProduct()">+ Add Product</button>`;
+  html+=mine("products").map(p=>`<div class="row"><span>${esc(p.name)} (${esc(p.sku)})</span><span>${money(p.price)} | Stock ${p.stock}</span></div>`).join("");
+ }
 
-  if(view==="inventory"){
-    html += ["name","sku","category","price","cost","stock","expiry"]
-      .map(f=>`<input id="f_${f}" placeholder="${f}">`).join("");
-    html += `<button class="btn" onclick="addProduct()">+ Add Product</button>`;
-    html += mine("products").map(p=>`<div class="row"><span>${p.name} (${p.sku||""})</span><span>${money(p.price)} | Stock ${p.stock}</span></div>`).join("");
-  }
+ if(view==="sales"){
+  html+=sales.map(s=>`<div class="card"><div class="row"><b>${money(s.total)}</b><span class="gold">${esc(s.method)}</span></div>
+   <small>${esc(s.items)} | ${esc(s.customer)} | ${esc(s.date)}</small></div>`).join("")||"<p>No sales yet.</p>";
+ }
 
-  if(view==="sales"){
-    html += sales.map(s=>`<div class="card" style="margin-bottom:10px">
-      <div class="row"><b>${money(s.total)}</b><span class="gold">${s.method}</span></div>
-      <small>${s.items} | ${s.customer} | ${s.date}</small></div>`).join("") || "<p>No sales yet.</p>";
-  }
+ if(MODULES[view]){
+  html+=MODULES[view].map(f=>`<input id="f_${f}" placeholder="${f}">`).join("");
+  html+=`<button class="btn" onclick="addModule('${view}')">+ Add ${view}</button>`;
+  html+=mine(view).map(r=>`<div class="row"><span>${MODULES[view].map(f=>esc(r[f])).filter(Boolean).join(" | ")}</span></div>`).join("");
+ }
 
-  if(MODULES[view]){
-    html += MODULES[view].map(f=>`<input id="f_${f}" placeholder="${f}">`).join("");
-    html += `<button class="btn" onclick="addModule('${view}')">+ Add ${view}</button>`;
-    html += mine(view).map(r=>`<div class="row"><span>${MODULES[view].map(f=>r[f]).filter(Boolean).join(" | ")}</span></div>`).join("");
-  }
+ if(view==="reports"){
+  html+=`<div class="card"><p>Revenue: <b class="gold">${money(revenue)}</b></p>
+   <p>Gross Profit: ${money(profit)}</p><p>Expenses: ${money(expenses)}</p>
+   <p>Net Profit: <b class="gold">${money(profit-expenses)}</b></p>
+   <button class="btn" onclick="exportCSV()">Export Sales CSV</button></div>`;
+ }
 
-  if(view==="reports"){
-    html += `<div class="card">
-      <p>Revenue: <b class="gold">${money(revenue)}</b></p>
-      <p>Gross Profit: ${money(profit)}</p>
-      <p>Expenses: ${money(expenses)}</p>
-      <p>Net Profit: <b class="gold">${money(profit-expenses)}</b></p>
-      <button class="btn" onclick="exportCSV()">Export Sales CSV</button></div>`;
-  }
+ if(view==="pyrotech migration"){
+  html+=`
+  <div class="card"><h3 class="gold">PYROTECH MIGRATION</h3>
+  <p class="small">Data transfer from one POS to another. Backup, restore, and import old POS data into ONPRI POS.</p></div>
 
-  if(view==="businesses"){
-    html += `<input id="b_name" placeholder="Business name">
-      <select id="b_type">${["Retail","Supermarket","Hotel","Restaurant","Bar","Salon","Pharmacy","Clinic","Hardware","School","Wholesale","Other"]
-        .map(t=>`<option>${t}</option>`).join("")}</select>
-      <input id="b_branch" placeholder="Branch">
-      <button class="btn" onclick="addBusiness()">+ Add Business</button>`;
-    html += db.businesses.map(b=>`<div class="row"><span>${b.name}</span><span>${b.type} | ${b.branch}</span></div>`).join("");
-  }
+  <div class="card"><h3>1. Full Backup / Export</h3>
+  <p class="small">Download all businesses, products, sales, customers and records.</p>
+  <button class="btn" onclick="pyrotechExport()">Download Full Backup (JSON)</button>
+  <button class="btn btn2" onclick="pyrotechExportProducts()">Export Products CSV</button>
+  <button class="btn btn2" onclick="pyrotechExportCustomers()">Export Customers CSV</button></div>
 
-  document.getElementById("app").innerHTML = html;
+  <div class="card"><h3>2. Restore / Import Backup</h3>
+  <p class="small">Upload a Pyrotech JSON backup from another ONPRI POS.</p>
+  <input type="file" id="importJson" accept=".json">
+  <button class="btn" onclick="pyrotechImport()">Import Backup</button></div>
+
+  <div class="card"><h3>3. Import From Old POS (CSV)</h3>
+  <p class="small">Products CSV columns: name,sku,category,price,cost,stock<br>
+  Customers CSV columns: name,phone,balance,points</p>
+  <label>Products CSV</label><input type="file" id="importProducts" accept=".csv">
+  <button class="btn" onclick="pyrotechImportCSV('products')">Import Products</button>
+  <label>Customers CSV</label><input type="file" id="importCustomers" accept=".csv">
+  <button class="btn" onclick="pyrotechImportCSV('customers')">Import Customers</button></div>
+
+  <div class="card"><h3>4. Transfer Between Businesses</h3>
+  <p class="small">Copy products and customers from current business to another business.</p>
+  <select id="transferTo">${db.businesses.filter(b=>b.id!==businessId)
+    .map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
+  <button class="btn" onclick="pyrotechTransfer()">Transfer Products + Customers</button></div>`;
+ }
+
+ if(view==="businesses"){
+  html+=`<input id="b_name" placeholder="Business name">
+   <select id="b_type">${["Retail","Supermarket","Hotel","Restaurant","Bar","Salon","Pharmacy","Clinic","Hardware","School","Wholesale","Other"].map(t=>`<option>${t}</option>`).join("")}</select>
+   <input id="b_branch" placeholder="Branch">
+   <button class="btn" onclick="addBusiness()">+ Add Business</button>`;
+  html+=db.businesses.map(b=>`<div class="row"><span>${esc(b.name)}</span><span>${esc(b.type)} | ${esc(b.branch)}</span></div>`).join("");
+ }
+
+ document.getElementById("app").innerHTML=html;
 }
 
 function renderProducts(q){
-  const list = mine("products").filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
-  document.getElementById("products").innerHTML = list.map(p=>
-    `<button class="card" onclick="addToCart('${p.id}')">
-      <b>${p.name}</b><p class="gold">${money(p.price)}</p><small>Stock: ${p.stock}</small></button>`).join("")
-    || "<p>No products. Add in Inventory.</p>";
+ const list=mine("products").filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
+ document.getElementById("products").innerHTML=list.map(p=>
+  `<button class="card" onclick="addToCart('${p.id}')"><b>${esc(p.name)}</b>
+   <p class="gold">${money(p.price)}</p><small>Stock: ${p.stock}</small></button>`).join("")
+  ||"<p>No products. Add in Inventory.</p>";
 }
-
 function addToCart(id){
-  const p = db.products.find(x=>x.id===id);
-  if(+p.stock<=0) return alert("Out of stock");
-  const found = cart.find(c=>c.product.id===id);
-  found ? found.qty++ : cart.push({product:p,qty:1});
-  render();
+ const p=db.products.find(x=>x.id===id);
+ if(+p.stock<=0)return alert("Out of stock");
+ const f=cart.find(c=>c.product.id===id);
+ f?f.qty++:cart.push({product:p,qty:1});render();
 }
-
 function checkout(){
-  if(!cart.length) return alert("Cart is empty");
-  const subtotal = cart.reduce((a,c)=>a+ +c.product.price*c.qty,0);
-  const total = subtotal + Math.round(subtotal*0.16);
-  const profit = cart.reduce((a,c)=>a+(+c.product.price-+c.product.cost)*c.qty,0);
-  cart.forEach(c=>{
-    const p=db.products.find(x=>x.id===c.product.id);
-    if(p) p.stock=+p.stock-c.qty;
-  });
-  db.sales.unshift({id:uid(),businessId,total,profit,
-    method:document.getElementById("method").value,
-    customer:document.getElementById("customer").value,
-    items:cart.map(c=>`${c.product.name} x${c.qty}`).join(", "),
-    date:new Date().toLocaleString()});
-  alert(`ONPRI POS\nTOTAL: ${money(total)}\nPowered by Astintech`);
-  cart=[]; render();
+ if(!cart.length)return alert("Cart is empty");
+ const subtotal=cart.reduce((a,c)=>a+ +c.product.price*c.qty,0);
+ const total=subtotal+Math.round(subtotal*0.16);
+ const profit=cart.reduce((a,c)=>a+(+c.product.price-+c.product.cost)*c.qty,0);
+ cart.forEach(c=>{const p=db.products.find(x=>x.id===c.product.id);if(p)p.stock=+p.stock-c.qty;});
+ db.sales.unshift({id:uid(),businessId,total,profit,
+  method:document.getElementById("method").value,
+  customer:document.getElementById("customer").value,
+  items:cart.map(c=>`${c.product.name} x${c.qty}`).join(", "),
+  date:new Date().toLocaleString()});
+ alert("ONPRI POS\nTOTAL: "+money(total));cart=[];render();
 }
-
 function formData(fields){
-  const row={id:uid(),businessId};
-  fields.forEach(f=>row[f]=document.getElementById("f_"+f).value);
-  return row;
+ const row={id:uid(),businessId};
+ fields.forEach(f=>row[f]=document.getElementById("f_"+f).value);return row;
 }
 function addProduct(){
-  const row=formData(["name","sku","category","price","cost","stock","expiry"]);
-  if(!row.name||!row.price) return alert("Enter name and price");
-  db.products.unshift(row); render();
+ const row=formData(["name","sku","category","price","cost","stock","expiry"]);
+ if(!row.name||!row.price)return alert("Enter name and price");
+ db.products.unshift(row);render();
 }
-function addModule(key){ db[key].unshift(formData(MODULES[key])); render(); }
+function addModule(k){db[k].unshift(formData(MODULES[k]));render();}
 function addBusiness(){
-  const name=document.getElementById("b_name").value;
-  if(!name) return alert("Enter business name");
-  const b={id:uid(),name,type:document.getElementById("b_type").value,
-    branch:document.getElementById("b_branch").value||"Main"};
-  db.businesses.push(b); businessId=b.id; render();
+ const name=document.getElementById("b_name").value;
+ if(!name)return alert("Enter business name");
+ const b={id:uid(),name,type:document.getElementById("b_type").value,
+  branch:document.getElementById("b_branch").value||"Main"};
+ db.businesses.push(b);businessId=b.id;render();
+}
+function download(name,content,type){
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
 }
 function exportCSV(){
-  const csv="Date,Items,Customer,Method,Total,Profit\n"+
-    mine("sales").map(s=>`"${s.date}","${s.items}","${s.customer}",${s.method},${s.total},${s.profit}`).join("\n");
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
-  a.download="onpri-sales.csv"; a.click();
+ download("onpri-sales.csv","Date,Items,Customer,Method,Total,Profit\n"+
+  mine("sales").map(s=>`"${s.date}","${s.items}","${s.customer}",${s.method},${s.total},${s.profit}`).join("\n"),"text/csv");
+}
+
+/* PYROTECH MIGRATION */
+function pyrotechExport(){
+ download("pyrotech-onpri-backup.json",
+  JSON.stringify({system:"ONPRI POS",migration:"Pyrotech",exportedAt:new Date().toISOString(),data:db},null,2),
+  "application/json");
+}
+function pyrotechExportProducts(){
+ download("pyrotech-products.csv","name,sku,category,price,cost,stock\n"+
+  mine("products").map(p=>[p.name,p.sku,p.category,p.price,p.cost,p.stock].join(",")).join("\n"),"text/csv");
+}
+function pyrotechExportCustomers(){
+ download("pyrotech-customers.csv","name,phone,balance,points\n"+
+  mine("customers").map(c=>[c.name,c.phone,c.balance,c.points].join(",")).join("\n"),"text/csv");
+}
+function pyrotechImport(){
+ const file=document.getElementById("importJson").files[0];
+ if(!file)return alert("Choose backup file");
+ if(!confirm("This will replace current POS data. Continue?"))return;
+ file.text().then(text=>{
+  const parsed=JSON.parse(text);
+  db=parsed.data||parsed;
+  businessId=db.businesses[0].id;cart=[];render();
+  alert("Pyrotech migration complete.");
+ }).catch(()=>alert("Invalid backup file"));
+}
+function pyrotechImportCSV(key){
+ const input=document.getElementById(key==="products"?"importProducts":"importCustomers");
+ const file=input.files[0];
+ if(!file)return alert("Choose CSV file");
+ file.text().then(text=>{
+  const lines=text.trim().split(/\r?\n/);
+  const headers=lines[0].split(",").map(h=>h.trim());
+  let count=0;
+  lines.slice(1).forEach(line=>{
+   if(!line.trim())return;
+   const values=line.split(",").map(v=>v.trim());
+   const row={id:uid(),businessId};
+   headers.forEach((h,i)=>row[h]=values[i]||"");
+   db[key].unshift(row);count++;
+  });
+  render();alert(`Pyrotech imported ${count} ${key}.`);
+ });
+}
+function pyrotechTransfer(){
+ const to=document.getElementById("transferTo").value;
+ if(!to)return alert("Add another business first");
+ ["products","customers"].forEach(key=>{
+  mine(key).forEach(r=>db[key].unshift({...r,id:uid(),businessId:to}));
+ });
+ render();alert("Pyrotech transfer complete.");
 }
 render();
 </script>
